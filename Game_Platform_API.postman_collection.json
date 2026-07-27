@@ -1,0 +1,367 @@
+{
+	"info": {
+		"_postman_id": "game-platform-api",
+		"name": "Game Platform API",
+		"description": "Game Leaderboard + Player Wallet API — Django REST Framework with JWT auth",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"variable": [
+		{
+			"key": "base_url",
+			"value": "http://127.0.0.1:8000/api"
+		},
+		{
+			"key": "access_token",
+			"value": ""
+		},
+		{
+			"key": "refresh_token",
+			"value": ""
+		}
+	],
+	"auth": {
+		"type": "bearer",
+		"bearer": [
+			{
+				"key": "token",
+				"value": "{{access_token}}",
+				"type": "string"
+			}
+		]
+	},
+	"item": [
+		{
+			"name": "Auth",
+			"item": [
+				{
+					"name": "Register Player",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"auth": { "type": "noauth" },
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"username\": \"testplayer\",\n    \"email\": \"test@example.com\",\n    \"display_name\": \"TestPlayer\",\n    \"password\": \"strongpass123!\",\n    \"password_confirm\": \"strongpass123!\"\n}",
+							"options": { "raw": { "language": "json" } }
+						},
+						"url": {
+							"raw": "{{base_url}}/players/register/",
+							"host": ["{{base_url}}"],
+							"path": ["players", "register", ""]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Login (Get JWT Token)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"var jsonData = pm.response.json();",
+									"if (jsonData.access) {",
+									"    pm.collectionVariables.set('access_token', jsonData.access);",
+									"    pm.collectionVariables.set('refresh_token', jsonData.refresh);",
+									"    console.log('Tokens saved automatically!');",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"auth": { "type": "noauth" },
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"username\": \"testplayer\",\n    \"password\": \"strongpass123!\"\n}",
+							"options": { "raw": { "language": "json" } }
+						},
+						"url": {
+							"raw": "{{base_url}}/auth/token/",
+							"host": ["{{base_url}}"],
+							"path": ["auth", "token", ""]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Refresh Token",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"var jsonData = pm.response.json();",
+									"if (jsonData.access) {",
+									"    pm.collectionVariables.set('access_token', jsonData.access);",
+									"    if (jsonData.refresh) {",
+									"        pm.collectionVariables.set('refresh_token', jsonData.refresh);",
+									"    }",
+									"    console.log('Token refreshed!');",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"auth": { "type": "noauth" },
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"refresh\": \"{{refresh_token}}\"\n}",
+							"options": { "raw": { "language": "json" } }
+						},
+						"url": {
+							"raw": "{{base_url}}/auth/token/refresh/",
+							"host": ["{{base_url}}"],
+							"path": ["auth", "token", "refresh", ""]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Players",
+			"item": [
+				{
+					"name": "Get My Profile",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/players/me/",
+							"host": ["{{base_url}}"],
+							"path": ["players", "me", ""]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Update My Profile",
+					"request": {
+						"method": "PATCH",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"display_name\": \"UpdatedName\",\n    \"avatar_url\": \"https://example.com/avatar.png\"\n}",
+							"options": { "raw": { "language": "json" } }
+						},
+						"url": {
+							"raw": "{{base_url}}/players/me/",
+							"host": ["{{base_url}}"],
+							"path": ["players", "me", ""]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Games & Leaderboard",
+			"item": [
+				{
+					"name": "List All Games",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"auth": { "type": "noauth" },
+						"url": {
+							"raw": "{{base_url}}/games/",
+							"host": ["{{base_url}}"],
+							"path": ["games", ""]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Get Game Detail",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"auth": { "type": "noauth" },
+						"url": {
+							"raw": "{{base_url}}/games/battle-royale/",
+							"host": ["{{base_url}}"],
+							"path": ["games", "battle-royale", ""]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Get Game Leaderboard",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"auth": { "type": "noauth" },
+						"url": {
+							"raw": "{{base_url}}/games/battle-royale/leaderboard/?limit=10",
+							"host": ["{{base_url}}"],
+							"path": ["games", "battle-royale", "leaderboard", ""],
+							"query": [
+								{ "key": "limit", "value": "10" }
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Submit Score",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"game\": \"<game-uuid-here>\",\n    \"value\": 9500,\n    \"metadata\": {\n        \"level\": 12,\n        \"difficulty\": \"hard\"\n    }\n}",
+							"options": { "raw": { "language": "json" } }
+						},
+						"url": {
+							"raw": "{{base_url}}/scores/",
+							"host": ["{{base_url}}"],
+							"path": ["scores", ""]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "My Score History",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/scores/me/",
+							"host": ["{{base_url}}"],
+							"path": ["scores", "me", ""]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Wallet",
+			"item": [
+				{
+					"name": "Get My Wallet",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/wallet/",
+							"host": ["{{base_url}}"],
+							"path": ["wallet", ""]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Deposit",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"amount\": \"50.00\",\n    \"description\": \"Initial deposit\"\n}",
+							"options": { "raw": { "language": "json" } }
+						},
+						"url": {
+							"raw": "{{base_url}}/wallet/deposit/",
+							"host": ["{{base_url}}"],
+							"path": ["wallet", "deposit", ""]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Deposit (with Idempotency Key)",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"amount\": \"100.00\",\n    \"idempotency_key\": \"dep-unique-key-001\",\n    \"description\": \"Idempotent deposit test\"\n}",
+							"options": { "raw": { "language": "json" } }
+						},
+						"url": {
+							"raw": "{{base_url}}/wallet/deposit/",
+							"host": ["{{base_url}}"],
+							"path": ["wallet", "deposit", ""]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Debit (Withdrawal)",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"amount\": \"20.00\",\n    \"transaction_type\": \"withdrawal\",\n    \"description\": \"Cash out\"\n}",
+							"options": { "raw": { "language": "json" } }
+						},
+						"url": {
+							"raw": "{{base_url}}/wallet/debit/",
+							"host": ["{{base_url}}"],
+							"path": ["wallet", "debit", ""]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Debit (Game Entry Fee)",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"amount\": \"5.00\",\n    \"transaction_type\": \"entry_fee\",\n    \"description\": \"Battle Royale entry\"\n}",
+							"options": { "raw": { "language": "json" } }
+						},
+						"url": {
+							"raw": "{{base_url}}/wallet/debit/",
+							"host": ["{{base_url}}"],
+							"path": ["wallet", "debit", ""]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Transaction History",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/wallet/transactions/",
+							"host": ["{{base_url}}"],
+							"path": ["wallet", "transactions", ""]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Transaction History (Filtered by Type)",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/wallet/transactions/?type=deposit&status=completed",
+							"host": ["{{base_url}}"],
+							"path": ["wallet", "transactions", ""],
+							"query": [
+								{ "key": "type", "value": "deposit" },
+								{ "key": "status", "value": "completed" }
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		}
+	]
+}
